@@ -42,6 +42,8 @@ final class MpvSubtitleOptionDefaults {
   private static final String OPT_SUBTITLE_OUTLINE_COLOR = "sub-outline-color";
   private static final String OPT_SUBTITLE_OUTLINE_SIZE = "sub-outline-size";
   private static final String OPT_SUBTITLE_SHADOW_OFFSET = "sub-shadow-offset";
+  private static final String OPT_SUB_FONT = "sub-font";
+  private static final String OPT_SUB_FONTS_DIR = "sub-fonts-dir";
   private static final String SUB_ASS_OVERRIDE_FORCE = "force";
   private static final String SUB_ASS_OVERRIDE_SCALE = "scale";
   private static final String SUB_BORDER_STYLE_BACKGROUND_BOX = "background-box";
@@ -69,6 +71,14 @@ final class MpvSubtitleOptionDefaults {
     if (options.isScaleSet()) {
       addSubtitleDouble(builder, PROP_SUB_SCALE, options.getScale());
       addSubtitleString(builder, PROP_SUB_SCALE_SIGNS, VALUE_YES);
+    }
+    String fontFamily = options.getFontFamily();
+    if (fontFamily != null) {
+      addSubtitleString(builder, OPT_SUB_FONT, fontFamily);
+    }
+    String fontsDirectory = options.getFontsDirectory();
+    if (fontsDirectory != null) {
+      addSubtitleString(builder, OPT_SUB_FONTS_DIR, fontsDirectory);
     }
     if (options.isSecondarySubtitleConfigured()) {
       addSecondarySubtitleOptions(builder, options);
@@ -162,15 +172,23 @@ final class MpvSubtitleOptionDefaults {
 
   private static void addSecondarySubtitleOptions(
       MpvPlayerConfig.Builder builder, MpvSubtitleOptions options) {
-    addSubtitleString(
-        builder,
-        OPT_SECONDARY_SUBTITLE_ASS_OVERRIDE,
-        options.shouldOverrideSecondaryAssStyles()
-            ? SUB_ASS_OVERRIDE_FORCE
-            : SUB_ASS_OVERRIDE_SCALE);
-    int track = options.getSecondaryTrack();
-    addSubtitleString(builder, OPT_SECONDARY_SUBTITLE_TRACK, getSecondarySubtitleTrackValue(track));
-    if (track != SECONDARY_TRACK_OFF) {
+    // The track is only written when the caller pinned one: a player that drives the selection
+    // itself keeps owning "secondary-sid", so a position-only configuration must not turn it off.
+    if (options.isSecondaryAssStyleOverrideSet()) {
+      addSubtitleString(
+          builder,
+          OPT_SECONDARY_SUBTITLE_ASS_OVERRIDE,
+          options.shouldOverrideSecondaryAssStyles()
+              ? SUB_ASS_OVERRIDE_FORCE
+              : SUB_ASS_OVERRIDE_SCALE);
+    }
+    if (options.isSecondaryTrackSet()) {
+      addSubtitleString(
+          builder,
+          OPT_SECONDARY_SUBTITLE_TRACK,
+          getSecondarySubtitleTrackValue(options.getSecondaryTrack()));
+    }
+    if (options.isSecondaryPositionSet()) {
       addSubtitleDouble(builder, OPT_SECONDARY_SUBTITLE_POSITION, options.getSecondaryPosition());
     }
   }

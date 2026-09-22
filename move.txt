@@ -11,6 +11,7 @@ lib-effect-release.aar
 lib-exoplayer-release.aar
 lib-exoplayer-dash-release.aar
 lib-exoplayer-hls-release.aar
+lib-exoplayer-libass-release.aar
 lib-exoplayer-rtsp-release.aar
 lib-exoplayer-smoothstreaming-release.aar
 lib-extractor-release.aar
@@ -18,3 +19,4 @@ lib-mpvplayer-release.aar
 lib-session-release.aar
 lib-ui-release.aar
 lib-ui-danmaku-release.aar
+lib-ui-libass-release.aar

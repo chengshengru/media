@@ -1,0 +1,17 @@
+# Proguard rules specific to the libass (ExoPlayer ASS) extension.
+
+# AssNative declares the JNI entry points of libexo_ass.so. JNI binds a native
+# method by the binary name of its declaring class, so renaming, shrinking or
+# stripping this class or its members breaks the library at runtime with an
+# UnsatisfiedLinkError that only surfaces after playback starts.
+-keep class androidx.media3.exoplayer.libass.AssNative { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# libexo_ass.so resolves the androidx.media3.exoplayer.text.SubtitleParser /
+# extractor contracts reflectively through the Media3 public surface, and the
+# ASS session types are referenced from consumer code by name only.
+-keep class androidx.media3.exoplayer.libass.LibassNative { *; }
+-keep class androidx.media3.exoplayer.libass.LibassFrame { *; }
+-keep class androidx.media3.exoplayer.libass.LibassImage { *; }

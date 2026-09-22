@@ -142,6 +142,13 @@ object Media3Modules {
           "media3-exoplayer-ima",
           "Media3 ExoPlayer IMA module",
         ),
+      "lib-exoplayer-libass" to
+        Media3Module(
+          "libraries/exoplayer_libass",
+          "media3-exoplayer-libass",
+          "Media3 ExoPlayer libass module",
+          allowKt = false,
+        ),
       "lib-exoplayer-rtsp" to
         Media3Module(
           "libraries/exoplayer_rtsp",
@@ -206,6 +213,13 @@ object Media3Modules {
         ),
       "lib-ui-danmaku" to
         Media3Module("libraries/ui_danmaku", "media3-ui-danmaku", "Media3 UI Danmaku module"),
+      "lib-ui-libass" to
+        Media3Module(
+          "libraries/ui_libass",
+          "media3-ui-libass",
+          "Media3 UI libass module",
+          allowKt = false,
+        ),
       "lib-ui-leanback" to
         Media3Module("libraries/ui_leanback", "media3-ui-leanback", "Media3 Leanback UI module"),
       "test-data" to Media3Module("libraries/test_data", null, null),

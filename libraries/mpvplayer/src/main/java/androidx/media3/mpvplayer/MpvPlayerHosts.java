@@ -21,6 +21,8 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionParameters;
+import androidx.media3.common.Tracks;
 import androidx.media3.mpvplayer.core.MpvEffectController;
 import androidx.media3.mpvplayer.core.MpvPlaybackEventHandler;
 import androidx.media3.mpvplayer.core.MpvPlaybackEventState;
@@ -37,6 +39,7 @@ import androidx.media3.mpvplayer.nativebridge.MpvPlaybackProperties;
 import androidx.media3.mpvplayer.nativebridge.MpvPropertyAccessor;
 import androidx.media3.mpvplayer.options.MpvOptions;
 import androidx.media3.mpvplayer.seek.MpvSeekController;
+import androidx.media3.mpvplayer.trackselection.MpvSecondarySubtitleController;
 import androidx.media3.mpvplayer.trackselection.MpvTrackController;
 import androidx.media3.mpvplayer.video.MpvSurfaceController;
 
@@ -175,6 +178,26 @@ final class MpvPlayerHosts {
       @Override
       public boolean hasPlayerError() {
         return playerInfo.hasPlayerError();
+      }
+    };
+  }
+
+  static MpvSecondarySubtitleController.Host secondarySubtitleHost(
+      MpvTrackController trackController, MpvPropertyAccessor properties) {
+    return new MpvSecondarySubtitleController.Host() {
+      @Override
+      public Tracks getTracks() {
+        return trackController.getTracks();
+      }
+
+      @Override
+      public TrackSelectionParameters getParameters() {
+        return trackController.getParameters();
+      }
+
+      @Override
+      public void setStringOptionOrProperty(String name, String value) {
+        properties.setStringOptionOrProperty(name, value);
       }
     };
   }
@@ -343,7 +366,8 @@ final class MpvPlayerHosts {
       MpvEffectController effectController,
       MpvSubtitleController subtitleController,
       MpvSurfaceController surfaceController,
-      MpvTrackController trackController) {
+      MpvTrackController trackController,
+      MpvSecondarySubtitleController secondarySubtitleController) {
     return new MpvNativeLifecycle.Host() {
       @Override
       public void applyPreInitOptions() {
@@ -380,6 +404,7 @@ final class MpvPlayerHosts {
         subtitleController.onNativeSessionEnded();
         surfaceController.onNativeSessionEnded();
         trackController.onNativeSessionEnded();
+        secondarySubtitleController.onNativeSessionEnded();
       }
 
       @Override

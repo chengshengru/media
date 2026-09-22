@@ -36,6 +36,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
 import androidx.media3.common.SimpleBasePlayer;
+import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.util.ConditionVariable;
 import androidx.media3.common.util.Util;
@@ -61,6 +62,7 @@ import androidx.media3.mpvplayer.nativebridge.MpvPlaybackErrorFactory;
 import androidx.media3.mpvplayer.nativebridge.MpvPlaybackProperties;
 import androidx.media3.mpvplayer.options.MpvOptions;
 import androidx.media3.mpvplayer.seek.MpvSeekController;
+import androidx.media3.mpvplayer.trackselection.MpvSecondarySubtitleController;
 import androidx.media3.mpvplayer.trackselection.MpvTrackController;
 import androidx.media3.mpvplayer.video.MpvSurfaceController;
 import androidx.media3.mpvplayer.video.MpvVideoEqualizer;
@@ -131,6 +133,7 @@ public final class MpvPlayer extends SimpleBasePlayer {
   private final MpvSurfaceController surfaceController;
   private final MpvAudioFocusManager audioFocusManager;
   private final MpvTrackController trackController;
+  private final MpvSecondarySubtitleController secondarySubtitleController;
   private final MpvPlaybackState playbackState;
   private final MpvPlayerInfo playerInfo;
   private final MpvPlaybackEventState playbackEventState;
@@ -165,6 +168,7 @@ public final class MpvPlayer extends SimpleBasePlayer {
     this.surfaceController = components.surfaceController;
     this.audioFocusManager = components.audioFocusManager;
     this.trackController = components.trackController;
+    this.secondarySubtitleController = components.secondarySubtitleController;
     this.playbackState = components.playbackState;
     this.playerInfo = components.playerInfo;
     this.playbackEventState = components.playbackEventState;
@@ -265,6 +269,79 @@ public final class MpvPlayer extends SimpleBasePlayer {
             .addAndroidSubtitleOptions(applicationContext, checkNotNull(subtitleOptions))
             .build();
     runOnPlayerLooper(() -> subtitleController.setOptions(config));
+  }
+
+  /**
+   * Returns the text track the primary renderer is using.
+   *
+   * <p>An explicit override from {@link TrackSelectionParameters} wins; when the player has none,
+   * the first text track the player currently knows about is reported.
+   */
+  @Nullable
+  public TrackSelectionOverride getPrimaryTextTrackSelectionOverride() {
+    verifyApplicationThread();
+    return secondarySubtitleController.getPrimaryTextTrackSelectionOverride();
+  }
+
+  /** Returns the secondary text track override that was explicitly requested, or {@code null}. */
+  @Nullable
+  public TrackSelectionOverride getSecondaryTextTrackSelectionOverride() {
+    verifyApplicationThread();
+    return secondarySubtitleController.getSecondaryTextTrackSelectionOverride();
+  }
+
+  /**
+   * Returns every text track that could serve as the secondary track.
+   *
+   * <p>The primary track is excluded: showing the same track twice is never useful and would double
+   * the rendered text.
+   */
+  public List<TrackSelectionOverride> getSecondaryTextTrackSelectionOverrides() {
+    verifyApplicationThread();
+    return secondarySubtitleController.getSecondaryTextTrackSelectionOverrides();
+  }
+
+  /**
+   * Returns whether no secondary text track is expected to be presented.
+   *
+   * <p>The secondary track is suppressed once the application has turned off both automatic
+   * selection and an explicit selection.
+   */
+  public boolean isSecondaryTextTrackSuppressed() {
+    verifyApplicationThread();
+    return secondarySubtitleController.isSecondaryTextTrackSuppressed();
+  }
+
+  /**
+   * Sets the secondary text track to present.
+   *
+   * <p>The track is selected through libmpv's own {@code secondary-sid} option, so a second text
+   * track is rendered on top of the primary one.
+   *
+   * @param override The override to apply, or {@code null} to fall back to automatic selection.
+   */
+  public void setSecondaryTextTrackSelectionOverride(@Nullable TrackSelectionOverride override) {
+    verifyApplicationThread();
+    runOnPlayerLooper(
+        () -> secondarySubtitleController.setSecondaryTextTrackSelectionOverride(override));
+  }
+
+  /**
+   * Enables or disables automatic secondary text track selection.
+   *
+   * <p>When enabled and no explicit track is pinned, libmpv picks the secondary track itself. When
+   * disabled, the secondary track is turned off unless the application pinned one.
+   */
+  public void setSecondaryTextTrackAutoSelectionEnabled(boolean enabled) {
+    verifyApplicationThread();
+    runOnPlayerLooper(
+        () -> secondarySubtitleController.setSecondaryTextTrackAutoSelectionEnabled(enabled));
+  }
+
+  /** Turns the secondary text track off and clears any explicit selection. */
+  public void resetSecondaryTextTrackSelection() {
+    verifyApplicationThread();
+    runOnPlayerLooper(secondarySubtitleController::resetSecondaryTextTrackSelection);
   }
 
   public void setOsdSurfaceView(SurfaceView surfaceView) {

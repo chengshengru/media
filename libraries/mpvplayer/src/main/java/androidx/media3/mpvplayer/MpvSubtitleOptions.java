@@ -18,6 +18,7 @@ package androidx.media3.mpvplayer;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.RestrictTo;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 
@@ -44,8 +45,13 @@ public final class MpvSubtitleOptions {
   private final double shadowOffset;
   private final boolean secondarySubtitleConfigured;
   private final int secondaryTrack;
+  private final boolean secondaryTrackSet;
   private final double secondaryPosition;
+  private final boolean secondaryPositionSet;
   private final boolean secondaryOverrideAssStyles;
+  private final boolean secondaryAssOverrideSet;
+  @Nullable private final String fontFamily;
+  @Nullable private final String fontsDirectory;
 
   private MpvSubtitleOptions(Builder builder) {
     position = builder.position;
@@ -61,8 +67,13 @@ public final class MpvSubtitleOptions {
     shadowOffset = builder.shadowOffset;
     secondarySubtitleConfigured = builder.secondarySubtitleConfigured;
     secondaryTrack = builder.secondaryTrack;
+    secondaryTrackSet = builder.secondaryTrackSet;
     secondaryPosition = builder.secondaryPosition;
+    secondaryPositionSet = builder.secondaryPositionSet;
     secondaryOverrideAssStyles = builder.secondaryOverrideAssStyles;
+    secondaryAssOverrideSet = builder.secondaryAssOverrideSet;
+    fontFamily = builder.fontFamily;
+    fontsDirectory = builder.fontsDirectory;
   }
 
   public double getPosition() {
@@ -131,6 +142,33 @@ public final class MpvSubtitleOptions {
     return secondaryOverrideAssStyles;
   }
 
+  @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+  public boolean isSecondaryTrackSet() {
+    return secondaryTrackSet;
+  }
+
+  @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+  public boolean isSecondaryPositionSet() {
+    return secondaryPositionSet;
+  }
+
+  @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+  public boolean isSecondaryAssStyleOverrideSet() {
+    return secondaryAssOverrideSet;
+  }
+
+  /** Returns the font family the subtitles should use, or {@code null} to keep the default. */
+  @Nullable
+  public String getFontFamily() {
+    return fontFamily;
+  }
+
+  /** Returns the directory subtitle fonts should be loaded from, or {@code null}. */
+  @Nullable
+  public String getFontsDirectory() {
+    return fontsDirectory;
+  }
+
   /** Builder for {@link MpvSubtitleOptions}. */
   public static final class Builder {
 
@@ -147,8 +185,13 @@ public final class MpvSubtitleOptions {
     private double shadowOffset;
     private boolean secondarySubtitleConfigured;
     private int secondaryTrack = SECONDARY_TRACK_OFF;
+    private boolean secondaryTrackSet;
     private double secondaryPosition;
+    private boolean secondaryPositionSet;
     private boolean secondaryOverrideAssStyles;
+    private boolean secondaryAssOverrideSet;
+    @Nullable private String fontFamily;
+    @Nullable private String fontsDirectory;
     private boolean buildCalled;
 
     @CanIgnoreReturnValue
@@ -199,8 +242,52 @@ public final class MpvSubtitleOptions {
       checkArgument(trackId >= SECONDARY_TRACK_OFF);
       secondarySubtitleConfigured = true;
       secondaryTrack = trackId;
+      secondaryTrackSet = true;
       secondaryPosition = position;
+      secondaryPositionSet = true;
       secondaryOverrideAssStyles = overrideAssStyles;
+      secondaryAssOverrideSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the position of the secondary subtitle.
+     *
+     * <p>Unlike {@link #setSecondarySubtitle(int, double, boolean)}, this leaves the secondary
+     * track alone: a player that drives the track itself keeps being in control of it.
+     */
+    @CanIgnoreReturnValue
+    public Builder setSecondarySubtitlePosition(double position) {
+      checkState(!buildCalled);
+      secondarySubtitleConfigured = true;
+      secondaryPosition = position;
+      secondaryPositionSet = true;
+      return this;
+    }
+
+    /** Sets whether the secondary subtitle ignores the ASS styles of the file. */
+    @CanIgnoreReturnValue
+    public Builder setSecondaryAssStyleOverride(boolean overrideAssStyles) {
+      checkState(!buildCalled);
+      secondarySubtitleConfigured = true;
+      secondaryOverrideAssStyles = overrideAssStyles;
+      secondaryAssOverrideSet = true;
+      return this;
+    }
+
+    /** Sets the font family the subtitles should use. */
+    @CanIgnoreReturnValue
+    public Builder setFontFamily(@Nullable String fontFamily) {
+      checkState(!buildCalled);
+      this.fontFamily = fontFamily;
+      return this;
+    }
+
+    /** Sets the directory subtitle fonts should be loaded from. */
+    @CanIgnoreReturnValue
+    public Builder setFontsDirectory(@Nullable String fontsDirectory) {
+      checkState(!buildCalled);
+      this.fontsDirectory = fontsDirectory;
       return this;
     }
 

@@ -46,6 +46,7 @@ import androidx.media3.mpvplayer.nativebridge.MpvPlaybackProperties;
 import androidx.media3.mpvplayer.nativebridge.MpvPropertyAccessor;
 import androidx.media3.mpvplayer.options.MpvOptions;
 import androidx.media3.mpvplayer.seek.MpvSeekController;
+import androidx.media3.mpvplayer.trackselection.MpvSecondarySubtitleController;
 import androidx.media3.mpvplayer.trackselection.MpvTrackController;
 import androidx.media3.mpvplayer.video.MpvSurfaceController;
 import androidx.media3.mpvplayer.video.MpvVideoState;
@@ -61,6 +62,7 @@ final class MpvPlayerComponents {
   final MpvSurfaceController surfaceController;
   final MpvAudioFocusManager audioFocusManager;
   final MpvTrackController trackController;
+  final MpvSecondarySubtitleController secondarySubtitleController;
   final MpvPlaybackState playbackState;
   final MpvPlayerInfo playerInfo;
   final MpvPlaybackEventState playbackEventState;
@@ -102,6 +104,9 @@ final class MpvPlayerComponents {
     this.audioFocusManager =
         new MpvAudioFocusManager(applicationContext, handler, componentListener);
     this.trackController = new MpvTrackController(componentListener, properties);
+    this.secondarySubtitleController =
+        new MpvSecondarySubtitleController(
+            MpvPlayerHosts.secondarySubtitleHost(trackController, properties));
     this.playerInfo = new MpvPlayerInfo();
     this.playbackEventState = new MpvPlaybackEventState();
     this.videoState = new MpvVideoState(componentListener);
@@ -198,7 +203,8 @@ final class MpvPlayerComponents {
                 effectController,
                 subtitleController,
                 surfaceController,
-                trackController));
+                trackController,
+                secondarySubtitleController));
     this.stateBuilder =
         new MpvStateBuilder(
             playlist,
