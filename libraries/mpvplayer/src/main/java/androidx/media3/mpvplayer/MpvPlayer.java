@@ -374,6 +374,18 @@ public final class MpvPlayer extends SimpleBasePlayer implements DiscMenuControl
     }
   }
 
+  /**
+   * Sets a listener notified with the result of the last audio filter application.
+   *
+   * <p>Pass {@code null} to remove a previously set listener.
+   */
+  public void setAudioFilterListener(@Nullable AudioFilterListener listener) {
+    verifyApplicationThread();
+    if (!playerInfo.isReleased()) {
+      effectController.setAudioFilterListener(listener);
+    }
+  }
+
   public int getAudioChannelCount() {
     verifyApplicationThread();
     if (playerInfo.isReleased()) {
@@ -898,6 +910,14 @@ public final class MpvPlayer extends SimpleBasePlayer implements DiscMenuControl
   public interface AudioOutputListener {
 
     void onAudioOutputChanged();
+  }
+
+  /** Listener notified when a queued audio filter has been applied to the audio output. */
+  @FunctionalInterface
+  public interface AudioFilterListener {
+
+    /** Called with whether the audio filter was applied successfully. */
+    void onAudioFilterApplied(boolean success);
   }
 
   public static final class Builder {
